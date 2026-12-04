@@ -5,12 +5,14 @@ name: DART crawl
 #   DART_SUPABASE_URL        = DART 프로젝트 URL (https://xxxx.supabase.co)
 #   DART_SERVICE_ROLE_KEY    = DART 프로젝트 service_role 키
 #   OPENDART_KEY_CRAWL       = OpenDART API 키#1
-# (public repo 면 Actions 실행시간 무제한. service_role 은 Secrets 라 코드 공개와 무관하게 안전.)
+#
+# 실행은 전부 cron-job.org 가 workflow_dispatch API 로 건다(2026-12-04~).
+#   · 매시간      body {"ref":"main","inputs":{"mode":"crawl"}}  → 개황 배치 수집(일일 상한까지)
+#   · 매일 03:10  body {"ref":"main","inputs":{"mode":"sync"}}   → 목록(corpCode) 동기화
+# schedule 트리거는 두지 않는다 — 공개 저장소의 예약 워크플로는 60일간 저장소 활동이
+# 없으면 GitHub 가 워크플로를 통째로 비활성화하기 때문(그러면 API 실행도 막힘).
 
 on:
-  schedule:
-    - cron: '10 18 * * *'    # 매일 03:10 KST → 목록(corpCode) 동기화
-  #   - cron: '*/30 * * * *'   # 30분마다 → 개황 배치 수집(일일 상한까지)
   workflow_dispatch:
     inputs:
       mode:
@@ -19,13 +21,17 @@ on:
         type: choice
         options: [crawl, sync]
 
+# 같은 모드끼리만 겹치지 않게 한다. (한 그룹이면 대기 중인 sync 가 다음 crawl 요청에
+# 밀려 취소될 수 있음 — 같은 그룹의 '대기' 실행은 새 요청이 오면 취소된다.)
+# sync·crawl 동시 실행은 DB 상 안전(행 단위 갱신, 말소 마감은 sync 시작 시각 기준).
 concurrency:
-  group: dart-crawl           # 겹쳐 돌지 않게
+  group: dart-${{ github.event.inputs.mode || 'crawl' }}
   cancel-in-progress: false
 
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -33,14 +39,13 @@ jobs:
           python-version: '3.12'
       - name: Decide mode
         id: m
+        env:
+          IN_MODE: ${{ github.event.inputs.mode }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "mode=${{ github.event.inputs.mode }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "10 18 * * *" ]; then
-            echo "mode=sync" >> "$GITHUB_OUTPUT"
-          else
-            echo "mode=crawl" >> "$GITHUB_OUTPUT"
-          fi
+          case "$IN_MODE" in
+            sync)  echo "mode=sync"  >> "$GITHUB_OUTPUT" ;;
+            *)     echo "mode=crawl" >> "$GITHUB_OUTPUT" ;;
+          esac
       - name: Run DART crawler (${{ steps.m.outputs.mode }})
         env:
           SUPABASE_URL: ${{ secrets.DART_SUPABASE_URL }}
@@ -51,7 +56,7 @@ jobs:
           DART_BATCH: '300'
           DART_CONCURRENCY: '5'
         run: python dart_crawl.py ${{ steps.m.outputs.mode }}
-      - name: Keepalive ping VI          # ← 이 스텝을 추가
+      - name: Keepalive ping VI
         if: always()
         run: |
           curl -s -o /dev/null -w "VI ping %{http_code}\n" \
