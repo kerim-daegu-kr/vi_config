@@ -6,5 +6,11 @@
   "supabase_key": "sb_publishable_iYZBokaYVB5IC8b9lhEtlw_l71LxBJ4",
   "dart_supabase_url": "https://npkiuwlthfrmjkkcbccs.supabase.co",
   "dart_supabase_key": "sb_publishable_htQ7d28Gl_zGgGqkbRCr8w_Fp_UU345",
-  "sig": "pSxY1GSKMzP9PcdVf+kgnw8s8fKxG6b23c4HIXwObEP4QZfjmH70mi8J0eOK2XqbjDkQz8ya342aWFsSr7ti4Ok8ffRZKNwUYCeSwA5ljwZSDbvzsJWfPWU1NGQ4BGzm7ejXg3pMEAJwEmKv7hfkq/aiBJdsaoIUg1EThVrzq/zgRCoYUdF2YQuIzagbQZbnjQ33vAGDo0Mly0ayFEAmN5Rcz7oNASOGyRDcoKEm5o2avIekkpf0mOYMwU5/3x9c81MJIH76bkRmiGso3rGinD6iNhTGhI/sH3BkXqezh/Gm+yclg2iAWv4CCayKuqd6atZUFTZ2/BaRyeiGHhQ2oA=="
+  "library_link_domains": [
+    "filer.fss.or.kr",
+    "dart.fss.or.kr",
+    "hometax.go.kr",
+    "kerim.daegu.kr"
+  ],
+  "sig": "DgmeCRzKExdxwZ9Uw+xDyak6ekNoijMHtdt0D1FHUmkXWLYaGBWBfLG822+tebl5hQ6Q7q4WcB2FDEIkGjRc4Nc15t5HVV/SKjliCIlp7UdM5RaMxkhvEUqWfjs4EZeZV/m1GW0Id05NQsXf1SHb4dMZNL76lC3scOJ1ng2KQ5CK3w6sHCsB1SdMV8h1NLlF8J5vn5CpOSAX1fzt5H7DX/0eocM7IrW17vinblanqek3yJGu+8t6zShith/KUdkNKbWZjgsBWcfhEjw9SctpM36IPLqXkD9VPBEiDWctd56dXe3DQsIgFxAQEAUTOB7C9/X40kTH9OIAEH611hTPQA=="
 }
